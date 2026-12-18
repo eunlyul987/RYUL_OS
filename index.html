@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RYUL OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Pretendard', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.45);
+            --glass-menubar: rgba(255, 255, 255, 0.62);
+            --glass-blur: 22px;
+            --accent: #8b5cf6;
+            --accent-2: #06b6d4;
+        }
+        html.dark {
+            --glass-bg: rgba(18, 20, 34, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-menubar: rgba(10, 12, 22, 0.68);
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+        }
+        body.dragging-active, body.dragging-active * {
+            cursor: grabbing !important;
+            user-select: none !important;
+        }
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(175%);
+            border: 1px solid var(--glass-border);
+        }
+        .glass-menubar {
+            background: var(--glass-menubar);
+            backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .ryul-grad {
+            background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 55%, #ec4899 100%);
+        }
+        .wp-aurora {
+            background: radial-gradient(circle at 18% 22%, rgba(139, 92, 246, 0.85), transparent 46%),
+                        radial-gradient(circle at 82% 28%, rgba(6, 182, 212, 0.8), transparent 48%),
+                        radial-gradient(circle at 52% 85%, rgba(236, 72, 153, 0.65), transparent 52%),
+                        linear-gradient(135deg, #0b0d1b 0%, #161433 55%, #091326 100%);
+        }
+        .wp-nebula {
+            background: radial-gradient(circle at 25% 75%, #4f46e5 0%, transparent 45%),
+                        radial-gradient(circle at 75% 25%, #9333ea 0%, transparent 50%),
+                        linear-gradient(160deg, #090714 0%, #1e1035 55%, #0d1b2a 100%);
+        }
+        .wp-cyber {
+            background: radial-gradient(circle at 15% 80%, #06b6d4 0%, transparent 45%),
+                        radial-gradient(circle at 85% 20%, #10b981 0%, transparent 45%),
+                        linear-gradient(135deg, #04131c 0%, #09212e 55%, #050b14 100%);
+        }
+        .wp-sunset {
+            background: radial-gradient(circle at 20% 25%, #fb7185 0%, transparent 48%),
+                        radial-gradient(circle at 80% 70%, #f59e0b 0%, transparent 50%),
+                        linear-gradient(135deg, #2b102f 0%, #4c1d4b 50%, #1e1b4b 100%);
+        }
+        .wp-minimal {
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        }
+        html.dark .wp-minimal {
+            background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        }
+        .wp-color {
+            background: var(--ryul-wp-color, #1e1b4b);
+        }
+        .wp-image {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        @keyframes winPopIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes wallpaperDrift {
+            0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+            50% { transform: scale(1.04) translate3d(-1.2%, -1%, 0); }
+        }
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translateX(18px) scale(0.96); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes badgeFloat {
+            0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 18px 40px rgba(139, 92, 246, 0.35); }
+            50% { transform: translateY(-6px) scale(1.03); box-shadow: 0 26px 50px rgba(6, 182, 212, 0.42); }
+        }
+        @keyframes panelReveal {
+            from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .win-pop {
+            animation: winPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .wp-ambient {
+            animation: wallpaperDrift 18s ease-in-out infinite;
+            will-change: transform;
+        }
+        .panel-reveal {
+            animation: panelReveal 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ryul-float {
+            animation: badgeFloat 3.4s ease-in-out infinite;
+        }
+        html.reduce-motion .win-pop,
+        html.reduce-motion .wp-ambient,
+        html.reduce-motion .panel-reveal,
+        html.reduce-motion .ryul-float,
+        html.reduce-motion .toast-item {
+            animation: none !important;
+        }
+        .os-window {
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+            min-width: 300px;
+            min-height: 210px;
+        }
+        .os-window.no-anim {
+            transition: none !important;
+        }
+        .traffic-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.65);
+        }
+        .dock-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .dock-item:active {
+            transform: translateY(-2px) scale(0.92) !important;
+        }
+        .dock-dot {
+            position: absolute;
+            bottom: -5px;
+            width: 5px;
+            height: 5px;
+            border-radius: 9999px;
+            background: currentColor;
+            opacity: 0.85;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+        #toast-container {
+            position: fixed;
+            top: 38px;
+            right: 14px;
+            z-index: 10900;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast-item {
+            min-width: 220px;
+            max-width: 320px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            animation: toastSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .resize-handle {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 18px;
+            height: 18px;
+            cursor: nwse-resize;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.45);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100">
+    <div id="wallpaper" class="fixed inset-0 wp-aurora wp-ambient transition-all duration-300 z-0"></div>
+    <div id="brightness-overlay" class="fixed inset-0 bg-black pointer-events-none z-[8900] opacity-0"></div>
+
+    <div id="boot-screen" class="fixed inset-0 z-[10950] bg-[#070812] text-white flex flex-col items-center justify-center gap-5 transition-opacity duration-500">
+        <div class="w-16 h-16 rounded-2xl ryul-grad ryul-float flex items-center justify-center shadow-2xl">
+            <span class="text-3xl font-black">R</span>
+        </div>
+        <div class="text-lg font-bold tracking-wide">RYUL OS</div>
+        <div class="w-52 h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div id="boot-bar" class="h-full w-0 ryul-grad transition-all duration-500"></div>
+        </div>
+    </div>
+
+    <div id="lock-screen" class="hidden fixed inset-0 z-[10050] bg-black/55 backdrop-blur-2xl text-white flex flex-col items-center justify-between py-14 px-6 transition-opacity duration-300">
+        <div class="text-center">
+            <div id="lock-date" class="text-sm opacity-80"></div>
+            <div id="lock-clock" class="text-6xl font-light tracking-tight mt-1"></div>
+        </div>
+        <div class="flex flex-col items-center gap-3 cursor-pointer" id="unlock-trigger">
+            <div class="w-16 h-16 rounded-2xl ryul-grad ryul-float flex items-center justify-center shadow-2xl">
+                <span class="text-3xl font-black">R</span>
+            </div>
+            <div id="lock-username" class="text-base font-semibold">RYUL User</div>
+            <div class="text-xs opacity-70">클릭하거나 Enter 키로 시작</div>
+        </div>
+        <div class="h-4"></div>
+    </div>
+
+    <div id="oobe-modal" class="hidden fixed inset-0 z-[10080] bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass panel-reveal w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl ryul-grad flex items-center justify-center text-white font-black">R</div>
+                    <div>
+                        <div class="text-base font-bold">RYUL OS 초기 설정</div>
+                        <div id="oobe-step-label" class="text-xs opacity-70">1 / 3 단계</div>
+                    </div>
+                </div>
+                <button type="button" id="oobe-skip-btn" class="text-xs px-3 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 hover:opacity-80">건너뛰기</button>
+            </div>
+            <div id="oobe-body" class="space-y-4 text-sm"></div>
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" id="oobe-prev-btn" class="px-4 py-2 rounded-xl bg-black/10 dark:bg-white/10 text-xs font-semibold">이전</button>
+                <div class="flex items-center gap-2">
+                    <label class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 text-xs font-semibold cursor-pointer">
+                        백업 불러오기
+                        <input type="file" id="oobe-import-input" accept="application/json" class="hidden">
+                    </label>
+                    <button type="button" id="oobe-next-btn" class="px-5 py-2 rounded-xl ryul-grad text-white text-xs font-bold shadow">다음</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header id="menu-bar" class="glass-menubar fixed top-0 left-0 right-0 h-7 px-2.5 flex items-center justify-between text-[13px] font-medium z-[9000]">
+        <div class="flex items-center space-x-1">
+            <div class="relative">
+                <button type="button" id="apple-menu-btn" class="px-2 h-6 rounded hover:bg-black/10 dark:hover:bg-white/15 flex items-center justify-center font-black">R</button>
+                <div id="apple-menu-dropdown" class="hidden glass panel-reveal absolute left-0 top-7 w-52 rounded-xl py-1.5 shadow-2xl text-[13px] z-[9500]">
+                    <button type="button" onclick="openApp('settings'); closeAllPopups()" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">시스템 설정</button>
+                    <button type="button" onclick="openOOBE(); closeAllPopups()" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">초기 설정 마법사</button>
+                    <button type="button" onclick="toggleLaunchpad(); closeAllPopups()" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">런치패드</button>
+                    <div class="my-1 border-b border-black/10 dark:border-white/10"></div>
+                    <button type="button" onclick="toggleTheme(); closeAllPopups()" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">다크/라이트 전환</button>
+                    <button type="button" onclick="lockScreen(); closeAllPopups()" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">화면 잠금</button>
+                    <div class="my-1 border-b border-black/10 dark:border-white/10"></div>
+                    <button type="button" onclick="exportDataFile()" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">데이터 내보내기</button>
+                    <button type="button" onclick="location.reload()" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">재시동</button>
+                </div>
+            </div>
+            <span id="active-app-name" class="font-bold px-2">Finder</span>
+            <button type="button" onclick="openApp('finder')" class="hidden sm:inline-block px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15">파일</button>
+            <button type="button" onclick="openApp('studio')" class="hidden sm:inline-block px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15">편집</button>
+            <button type="button" onclick="toggleMissionControl()" class="hidden md:inline-block px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15">윈도우</button>
+        </div>
+        <div class="flex items-center space-x-1.5">
+            <button type="button" id="spotlight-btn" class="px-2 h-6 rounded hover:bg-black/10 dark:hover:bg-white/15 text-xs">🔍</button>
+            <button type="button" id="control-center-btn" class="px-2 h-6 rounded hover:bg-black/10 dark:hover:bg-white/15 text-xs font-semibold">제어</button>
+            <button type="button" id="clock-btn" class="px-2 h-6 rounded hover:bg-black/10 dark:hover:bg-white/15 text-xs tabular-nums"></button>
+        </div>
+    </header>
+
+    <main id="desktop" class="fixed top-7 left-0 right-0 bottom-20 z-[1000] overflow-hidden">
+        <div id="desktop-icons" class="p-3 flex flex-col flex-wrap content-start gap-2 h-full max-w-[68vw]"></div>
+        <div id="desktop-widgets" class="hidden sm:flex flex-col gap-3 fixed top-11 right-4 w-60 z-[1100]">
+            <div class="glass rounded-2xl p-3.5 shadow-xl">
+                <div class="flex items-center justify-between text-[11px] opacity-70">
+                    <span>RYUL WIDGET</span>
+                    <span id="widget-user">RYUL User</span>
+                </div>
+                <div id="widget-clock" class="text-2xl font-bold tabular-nums mt-1"></div>
+                <div id="widget-sub" class="text-[11px] opacity-75 mt-0.5"></div>
+            </div>
+            <div class="glass rounded-2xl p-3.5 shadow-xl space-y-2">
+                <div class="text-[11px] font-bold opacity-75">빠른 실행</div>
+                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                    <button type="button" onclick="openApp('docs')" class="py-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-violet-600 hover:text-white font-semibold">Docs</button>
+                    <button type="button" onclick="openApp('vault')" class="py-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-violet-600 hover:text-white font-semibold">Vault</button>
+                    <button type="button" onclick="openApp('tasks')" class="py-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-violet-600 hover:text-white font-semibold">Tasks</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="windows-layer" class="fixed top-7 left-0 right-0 bottom-20 z-[2000] pointer-events-none"></div>
+
+    <div id="control-center" class="hidden glass panel-reveal fixed top-9 right-3 w-80 rounded-2xl p-4 shadow-2xl z-[9400] space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="cc-theme-btn" class="p-3 rounded-xl bg-black/10 dark:bg-white/10 flex items-center gap-2 font-semibold">🌓 <span>다크 모드</span></button>
+            <button type="button" id="cc-widget-btn" class="p-3 rounded-xl bg-black/10 dark:bg-white/10 flex items-center gap-2 font-semibold">🧩 <span>위젯</span></button>
+            <button type="button" id="cc-mission-btn" class="p-3 rounded-xl bg-black/10 dark:bg-white/10 flex items-center gap-2 font-semibold">🪟 <span>미션 컨트롤</span></button>
+            <button type="button" id="cc-lock-btn" class="p-3 rounded-xl bg-black/10 dark:bg-white/10 flex items-center gap-2 font-semibold">🔒 <span>잠금</span></button>
+        </div>
+        <div class="p-3 rounded-xl bg-black/10 dark:bg-white/10 space-y-1">
+            <div class="flex justify-between"><span>화면 밝기</span><span id="brightness-val">100%</span></div>
+            <input id="brightness-slider" type="range" min="35" max="100" value="100" class="w-full accent-violet-500">
+        </div>
+        <div class="p-3 rounded-xl bg-black/10 dark:bg-white/10 space-y-1">
+            <div class="flex justify-between"><span>사운드 볼륨</span><span id="volume-val">60%</span></div>
+            <input id="volume-slider" type="range" min="0" max="100" value="60" class="w-full accent-cyan-500">
+        </div>
+    </div>
+
+    <div id="notification-center" class="hidden glass panel-reveal fixed top-9 right-3 w-80 max-h-[70vh] rounded-2xl p-4 shadow-2xl z-[9400] flex flex-col gap-3 text-xs">
+        <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">알림 센터</span>
+            <button type="button" id="clear-notifications-btn" class="text-violet-400 hover:underline">지우기</button>
+        </div>
+        <div id="notification-list" class="flex-1 overflow-y-auto custom-scroll space-y-2"></div>
+    </div>
+
+    <div id="spotlight-modal" class="hidden fixed inset-0 z-[9700] bg-black/35 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
+        <div class="glass panel-reveal w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden">
+            <div class="flex items-center px-4 py-3 border-b border-black/10 dark:border-white/10 gap-3">
+                <span>🔍</span>
+                <input id="spotlight-input" type="text" placeholder="RYUL OS 앱, 파일, 명령 검색..." class="w-full bg-transparent outline-none text-sm">
+                <button type="button" id="spotlight-close" class="text-xs opacity-70">ESC</button>
+            </div>
+            <div id="spotlight-results" class="max-h-80 overflow-y-auto custom-scroll p-2 space-y-1"></div>
+        </div>
+    </div>
+
+    <div id="launchpad-overlay" class="hidden fixed inset-0 z-[9600] bg-black/60 backdrop-blur-2xl flex flex-col items-center pt-16 pb-12 px-6 text-white">
+        <input id="launchpad-search" type="text" placeholder="런치패드 검색" class="w-72 px-4 py-2 rounded-full bg-white/15 border border-white/20 outline-none text-sm mb-8 text-center">
+        <div id="launchpad-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-6 max-w-4xl overflow-y-auto custom-scroll p-2"></div>
+    </div>
+
+    <div id="mission-control-overlay" class="hidden fixed inset-0 z-[9550] bg-black/65 backdrop-blur-2xl p-8 text-white flex flex-col">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-lg font-bold">미션 컨트롤</h2>
+            <button type="button" id="mission-close-btn" class="px-3 py-1.5 rounded-lg bg-white/15 text-xs">닫기 (ESC)</button>
+        </div>
+        <div id="mission-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 overflow-y-auto custom-scroll flex-1"></div>
+    </div>
+
+    <div id="quicklook-modal" class="hidden fixed inset-0 z-[9800] bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass panel-reveal w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[82vh]">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-black/10 dark:border-white/10 text-xs font-bold">
+                <span id="quicklook-title">미리보기</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="quicklook-open-editor" class="px-2.5 py-1 rounded bg-violet-600 text-white">Code Studio</button>
+                    <button type="button" id="quicklook-close" class="px-2.5 py-1 rounded bg-black/10 dark:bg-white/10">닫기</button>
+                </div>
+            </div>
+            <div id="quicklook-body" class="p-5 overflow-auto custom-scroll flex-1 text-sm"></div>
+        </div>
+    </div>
+
+    <div id="context-menu" class="hidden glass panel-reveal fixed w-52 rounded-xl py-1.5 shadow-2xl text-xs z-[9550]">
+        <button type="button" data-ctx="new-folder" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">새 폴더</button>
+        <button type="button" data-ctx="new-file" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">새 텍스트 파일</button>
+        <div class="my-1 border-b border-black/10 dark:border-white/10"></div>
+        <button type="button" data-ctx="settings" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">배경화면 및 설정</button>
+        <button type="button" data-ctx="oobe" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">초기 설정 마법사</button>
+        <button type="button" data-ctx="mission" class="w-full text-left px-4 py-1.5 hover:bg-violet-600 hover:text-white">미션 컨트롤</button>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <nav id="dock-wrapper" class="fixed bottom-2 left-0 right-0 flex justify-center z-[9100] pointer-events-none px-2">
+        <div id="dock" class="glass pointer-events-auto flex items-end gap-1.5 px-3 py-2 rounded-2xl shadow-2xl max-w-full overflow-x-auto custom-scroll"></div>
+    </nav>
+
+    <script>
+        const STORAGE_KEY = 'ryul_os_state_v2';
+        const OS_VERSION = '2.3.0';
+
+        const APP_CATALOG = [
+            { id: 'finder', name: 'Finder', icon: '📁', bg: 'from-sky-500 to-blue-600', dock: true, installed: true },
+            { id: 'web', name: 'RYUL Web', icon: '🌐', bg: 'from-cyan-500 to-indigo-600', dock: true, installed: true },
+            { id: 'docs', name: 'RYUL Docs', icon: '📄', bg: 'from-violet-500 to-purple-600', dock: true, installed: true },
+            { id: 'notes', name: '메모', icon: '📝', bg: 'from-amber-400 to-yellow-500', dock: true, installed: true },
+            { id: 'tasks', name: 'RYUL Tasks', icon: '✅', bg: 'from-emerald-500 to-teal-600', dock: true, installed: true },
+            { id: 'ai', name: 'RYUL AI', icon: '✨', bg: 'from-fuchsia-500 to-violet-600', dock: true, installed: true },
+            { id: 'vault', name: 'RYUL Vault', icon: '🔐', bg: 'from-slate-700 to-zinc-900', dock: true, installed: true },
+            { id: 'clipboard', name: '클립보드', icon: '📋', bg: 'from-indigo-500 to-sky-500', dock: false, installed: true },
+            { id: 'focus', name: 'RYUL Focus', icon: '🎯', bg: 'from-rose-500 to-orange-500', dock: false, installed: true },
+            { id: 'terminal', name: '터미널', icon: '⌨️', bg: 'from-zinc-800 to-black', dock: true, installed: true },
+            { id: 'studio', name: 'Code Studio', icon: '💻', bg: 'from-violet-600 to-cyan-500', dock: true, installed: true },
+            { id: 'calc', name: '계산기', icon: '🧮', bg: 'from-neutral-700 to-neutral-900', dock: false, installed: true },
+            { id: 'music', name: '음악', icon: '🎵', bg: 'from-pink-500 to-rose-600', dock: true, installed: true },
+            { id: 'calendar', name: '달력', icon: '📅', bg: 'from-red-500 to-rose-500', dock: false, installed: true },
+            { id: 'photos', name: '사진', icon: '🖼️', bg: 'from-teal-400 to-cyan-600', dock: false, installed: true },
+            { id: 'paint', name: '페인트', icon: '🎨', bg: 'from-fuchsia-500 to-pink-500', dock: false, installed: true },
+            { id: 'arcade', name: '아케이드', icon: '🕹️', bg: 'from-purple-600 to-indigo-700', dock: false, installed: true },
+            { id: 'clock', name: '시계', icon: '⏱️', bg: 'from-slate-600 to-slate-800', dock: false, installed: true },
+            { id: 'monitor', name: '활동 모니터', icon: '📊', bg: 'from-emerald-500 to-cyan-600', dock: false, installed: true },
+            { id: 'store', name: 'App Store', icon: '🛍️', bg: 'from-blue-500 to-indigo-600', dock: true, installed: true },
+            { id: 'settings', name: '시스템 설정', icon: '⚙️', bg: 'from-slate-500 to-zinc-700', dock: true, installed: true }
+        ];
+
+        const DEFAULT_VFS = {
+            '/': { type: 'dir', children: ['Desktop', 'Documents', 'Downloads'] },
+            '/Desktop': { type: 'dir', children: ['시작하기.txt'] },
+            '/Desktop/시작하기.txt': { type: 'file', content: 'RYUL OS에 오신 것을 환영합니다.' },
+            '/Documents': { type: 'dir', children: ['메모장.txt'] },
+            '/Documents/메모장.txt': { type: 'file', content: 'RYUL Docs와 Code Studio에서 문서를 편집할 수 있습니다.' },
+            '/Downloads': { type: 'dir', children: [] }
+        };
+
+        const DEFAULT_STATE = {
+            oobeCompleted: false,
+            darkMode: true,
+            wallpaper: 'aurora',
+            customWallpaperColor: '#1e1b4b',
+            customWallpaperImage: '',
+            brightness: 100,
+            volume: 60,
+            dockSize: 48,
+            dockMagnify: true,
+            clock24h: true,
+            clockSeconds: false,
+            reduceMotion: false,
+            glassBlur: 22,
+            showWidgets: true,
+            activeUser: 'RYUL User',
+            users: [{ id: 'u1', name: 'RYUL User', role: '관리자' }],
+            installedApps: APP_CATALOG.map(a => a.id),
+            vfs: DEFAULT_VFS,
+            notes: [{ id: 1, title: '환영 노트', content: 'RYUL OS에 저장되는 로컬 메모입니다.', date: '오늘' }],
+            docs: [{ id: 1, title: '초안 문서', content: '여기에 문서를 작성하세요.' }],
+            tasks: [
+                { id: 1, title: 'RYUL OS 환경 탐색', status: 'done' },
+                { id: 2, title: '데이터 백업 파일 생성', status: 'todo' }
+            ],
+            vault: [{ id: 1, label: '로컬 메모 키', value: 'RYUL-VAULT-READY' }],
+            clipboard: ['RYUL OS'],
+            events: {},
+            notifications: [{ id: 1, title: 'RYUL OS', body: '데스크톱이 준비되었습니다.', time: '방금' }]
+        };
+
+        let state = loadState();
+        let zCounter = 2100;
+        const windows = {};
+        let saveTimer = null;
+        let oobeStep = 0;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...structuredClone(DEFAULT_STATE),
+                    ...parsed,
+                    vfs: parsed.vfs && parsed.vfs['/'] ? parsed.vfs : structuredClone(DEFAULT_STATE.vfs),
+                    users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : structuredClone(DEFAULT_STATE.users),
+                    installedApps: Array.isArray(parsed.installedApps) && parsed.installedApps.length ? parsed.installedApps : structuredClone(DEFAULT_STATE.installedApps)
+                };
+            } catch {
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch {}
+            }, 120);
+        }
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function pushNotification(title, body = '') {
+            state.notifications.unshift({ id: Date.now(), title, body, time: '방금' });
+            state.notifications = state.notifications.slice(0, 30);
+            saveState();
+            renderNotifications();
+            showToast(title, body);
+        }
+
+        function showToast(title, body = '') {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const el = document.createElement('div');
+            el.className = 'toast-item glass text-xs';
+            el.innerHTML = `<div class="font-bold">${escapeHtml(title)}</div>${body ? `<div class="opacity-80 mt-0.5">${escapeHtml(body)}</div>` : ''}`;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(14px) scale(0.96)';
+                setTimeout(() => el.remove(), 200);
+            }, 2500);
+        }
+
+        function copyToClipboard(text) {
+            const val = String(text ?? '');
+            state.clipboard = [val, ...state.clipboard.filter(x => x !== val)].slice(0, 25);
+            saveState();
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch {}
+            ta.remove();
+            showToast('클립보드에 복사됨');
+        }
+
+        function applyVisualSettings() {
+            document.documentElement.classList.toggle('dark', !!state.darkMode);
+            document.documentElement.classList.toggle('reduce-motion', !!state.reduceMotion);
+            document.documentElement.style.setProperty('--glass-blur', `${state.glassBlur || 22}px`);
+            setWallpaper(state.wallpaper, false);
+            const bo = document.getElementById('brightness-overlay');
+            if (bo) bo.style.opacity = String((100 - (state.brightness ?? 100)) / 100 * 0.75);
+            const bv = document.getElementById('brightness-val');
+            if (bv) bv.textContent = `${state.brightness ?? 100}%`;
+            const bs = document.getElementById('brightness-slider');
+            if (bs) bs.value = String(state.brightness ?? 100);
+            const vv = document.getElementById('volume-val');
+            if (vv) vv.textContent = `${state.volume ?? 60}%`;
+            const vs = document.getElementById('volume-slider');
+            if (vs) vs.value = String(state.volume ?? 60);
+            const widgets = document.getElementById('desktop-widgets');
+            if (widgets) widgets.classList.toggle('hidden', !state.showWidgets);
+            const lockUser = document.getElementById('lock-username');
+            if (lockUser) lockUser.textContent = state.activeUser || 'RYUL User';
+            const widgetUser = document.getElementById('widget-user');
+            if (widgetUser) widgetUser.textContent = state.activeUser || 'RYUL User';
+            renderDock();
+        }
+
+        function setWallpaper(wp, persist = true) {
+            state.wallpaper = wp;
+            const el = document.getElementById('wallpaper');
+            if (!el) return;
+            el.className = 'fixed inset-0 wp-ambient transition-all duration-300 z-0';
+            el.style.backgroundImage = '';
+            el.style.removeProperty('--ryul-wp-color');
+            if (wp === 'color') {
+                el.classList.add('wp-color');
+                el.style.setProperty('--ryul-wp-color', state.customWallpaperColor || '#1e1b4b');
+            } else if (wp === 'image' && state.customWallpaperImage) {
+                el.classList.add('wp-image');
+                el.style.backgroundImage = `url("${state.customWallpaperImage}")`;
+            } else {
+                el.classList.add(`wp-${['aurora', 'nebula', 'cyber', 'sunset', 'minimal'].includes(wp) ? wp : 'aurora'}`);
+            }
+            if (persist) saveState();
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            applyVisualSettings();
+            saveState();
+        }
+
+        function lockScreen() {
+            closeAllPopups();
+            document.getElementById('lock-screen')?.classList.remove('hidden');
+        }
+
+        function unlockScreen() {
+            document.getElementById('lock-screen')?.classList.add('hidden');
+            if (!state.oobeCompleted) openOOBE();
+        }
+
+        function closeAllPopups() {
+            ['apple-menu-dropdown', 'control-center', 'notification-center', 'context-menu'].forEach(id => {
+                document.getElementById(id)?.classList.add('hidden');
+            });
+        }
+
+        function updateClocks() {
+            const now = new Date();
+            const opts = {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: !state.clock24h
+            };
+            if (state.clockSeconds) opts.second = '2-digit';
+            const timeStr = now.toLocaleTimeString('ko-KR', opts);
+            const dateStr = now.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', weekday: 'short' });
+            const clockBtn = document.getElementById('clock-btn');
+            if (clockBtn) clockBtn.textContent = `${dateStr} ${timeStr}`;
+            const lockClock = document.getElementById('lock-clock');
+            if (lockClock) lockClock.textContent = timeStr;
+            const lockDate = document.getElementById('lock-date');
+            if (lockDate) lockDate.textContent = now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+            const wc = document.getElementById('widget-clock');
+            if (wc) wc.textContent = timeStr;
+            const ws = document.getElementById('widget-sub');
+            if (ws) ws.textContent = `${dateStr} · 파일 ${Object.keys(state.vfs).length}개`;
+        }
+
+        function vfsParent(path) {
+            if (path === '/') return '/';
+            const idx = path.lastIndexOf('/');
+            return idx <= 0 ? '/' : path.slice(0, idx);
+        }
+
+        function vfsJoin(base, name) {
+            const clean = String(name || '').replace(/[\\/]/g, '').trim();
+            if (!clean) return null;
+            return base === '/' ? `/${clean}` : `${base}/${clean}`;
+        }
+
+        function vfsMkdir(dirPath, name) {
+            const parent = state.vfs[dirPath];
+            const full = vfsJoin(dirPath, name);
+            if (!parent || parent.type !== 'dir' || !full || state.vfs[full]) return false;
+            parent.children.push(name.trim());
+            state.vfs[full] = { type: 'dir', children: [] };
+            saveState();
+            renderDesktopIcons();
+            return true;
+        }
+
+        function vfsWriteFile(dirPath, name, content = '') {
+            const parent = state.vfs[dirPath];
+            const full = vfsJoin(dirPath, name);
+            if (!parent || parent.type !== 'dir' || !full) return false;
+            if (!parent.children.includes(name.trim())) parent.children.push(name.trim());
+            state.vfs[full] = { type: 'file', content };
+            saveState();
+            renderDesktopIcons();
+            return true;
+        }
+
+        function vfsDelete(path) {
+            if (['/', '/Desktop', '/Documents', '/Downloads'].includes(path)) return false;
+            const node = state.vfs[path];
+            if (!node) return false;
+            if (node.type === 'dir') {
+                (node.children || []).forEach(ch => vfsDelete(vfsJoin(path, ch)));
+            }
+            const parent = state.vfs[vfsParent(path)];
+            const baseName = path.split('/').pop();
+            if (parent && Array.isArray(parent.children)) {
+                parent.children = parent.children.filter(c => c !== baseName);
+            }
+            delete state.vfs[path];
+            saveState();
+            renderDesktopIcons();
+            return true;
+        }
+
+        function renderDesktopIcons() {
+            const container = document.getElementById('desktop-icons');
+            if (!container) return;
+            const desktopNode = state.vfs['/Desktop'];
+            const names = desktopNode?.children || [];
+            container.innerHTML = names.map(name => {
+                const path = vfsJoin('/Desktop', name);
+                const node = state.vfs[path];
+                const isDir = node?.type === 'dir';
+                return `
+                    <button type="button" data-vfs-path="${escapeHtml(path)}" class="desktop-icon w-20 p-2 rounded-xl flex flex-col items-center gap-1 hover:bg-white/15 text-white drop-shadow">
+                        <span class="text-3xl">${isDir ? '📁' : '📄'}</span>
+                        <span class="text-[11px] leading-tight text-center break-all line-clamp-2">${escapeHtml(name)}</span>
+                    </button>
+                `;
+            }).join('');
+            container.querySelectorAll('.desktop-icon').forEach(btn => {
+                btn.addEventListener('dblclick', () => {
+                    const p = btn.getAttribute('data-vfs-path');
+                    const n = state.vfs[p];
+                    if (n?.type === 'dir') openApp('finder', { path: p });
+                    else openQuickLook(p);
+                });
+            });
+        }
+
+        function renderDock() {
+            const dock = document.getElementById('dock');
+            if (!dock) return;
+            const size = state.dockSize || 48;
+            const apps = APP_CATALOG.filter(a => state.installedApps.includes(a.id) && (a.dock || windows[a.id]));
+            dock.innerHTML = apps.map(app => {
+                const open = !!windows[app.id];
+                return `
+                    <button type="button" data-app="${app.id}" title="${app.name}" style="width:${size}px;height:${size}px" class="dock-item bg-gradient-to-br ${app.bg} text-white shadow-lg">
+                        <span style="font-size:${Math.round(size * 0.52)}px">${app.icon}</span>
+                        ${open ? '<span class="dock-dot"></span>' : ''}
+                    </button>
+                `;
+            }).join('');
+            const items = [...dock.querySelectorAll('.dock-item')];
+            items.forEach(item => {
+                item.addEventListener('click', () => {
+                    const id = item.getAttribute('data-app');
+                    const win = windows[id];
+                    if (win && win.minimized) restoreWindow(id);
+                    else if (win && document.activeElement === item) minimizeWindow(id);
+                    else openApp(id);
+                });
+            });
+            if (state.dockMagnify) {
+                dock.onmousemove = e => {
+                    items.forEach(item => {
+                        const r = item.getBoundingClientRect();
+                        const dist = Math.abs(e.clientX - (r.left + r.width / 2));
+                        const scale = Math.max(1, 1.38 - dist / 140);
+                        item.style.transform = `translateY(${-(scale - 1) * 26}px) scale(${scale.toFixed(2)})`;
+                    });
+                };
+                dock.onmouseleave = () => items.forEach(i => { i.style.transform = ''; });
+            } else {
+                dock.onmousemove = null;
+                dock.onmouseleave = null;
+            }
+        }
+
+        function focusWindow(id) {
+            const win = windows[id];
+            if (!win) return;
+            zCounter += 1;
+            win.el.style.zIndex = String(zCounter);
+            const app = APP_CATALOG.find(a => a.id === id);
+            const activeName = document.getElementById('active-app-name');
+            if (activeName && app) activeName.textContent = app.name;
+        }
+
+        function minimizeWindow(id) {
+            const win = windows[id];
+            if (!win) return;
+            win.minimized = true;
+            win.el.classList.add('hidden');
+            renderDock();
+        }
+
+        function restoreWindow(id) {
+            const win = windows[id];
+            if (!win) return;
+            win.minimized = false;
+            win.el.classList.remove('hidden');
+            focusWindow(id);
+            renderDock();
+        }
+
+        function toggleMaximizeWindow(id) {
+            const win = windows[id];
+            if (!win) return;
+            const layer = document.getElementById('windows-layer');
+            const rect = layer.getBoundingClientRect();
+            if (!win.maximized) {
+                win.prev = { left: win.el.style.left, top: win.el.style.top, width: win.el.style.width, height: win.el.style.height };
+                win.el.style.left = '0px';
+                win.el.style.top = '0px';
+                win.el.style.width = `${rect.width}px`;
+                win.el.style.height = `${rect.height}px`;
+                win.maximized = true;
+            } else {
+                Object.assign(win.el.style, win.prev);
+                win.maximized = false;
+            }
+        }
+
+        function closeApp(id) {
+            const win = windows[id];
+            if (!win) return;
+            win.el.style.transition = 'opacity 0.16s ease, transform 0.16s ease';
+            win.el.style.opacity = '0';
+            win.el.style.transform = 'scale(0.94) translateY(6px)';
+            setTimeout(() => win.el.remove(), 160);
+            delete windows[id];
+            renderDock();
+        }
+
+        function openApp(id, payload = {}) {
+            if (!state.installedApps.includes(id)) {
+                showToast('앱이 설치되어 있지 않습니다', 'App Store에서 설치하세요.');
+                return;
+            }
+            if (windows[id]) {
+                restoreWindow(id);
+                if (id === 'studio' && payload.path) loadCodeStudioFile(payload.path);
+                return;
+            }
+            const app = APP_CATALOG.find(a => a.id === id);
+            if (!app) return;
+            const layer = document.getElementById('windows-layer');
+            const count = Object.keys(windows).length;
+            const vw = window.innerWidth;
+            const vh = window.innerHeight - 108;
+            const w = Math.min(820, Math.max(340, vw - 40));
+            const h = Math.min(560, Math.max(280, vh - 30));
+            const left = Math.max(12, Math.min(vw - w - 12, 48 + (count % 6) * 26));
+            const top = Math.max(8, Math.min(vh - h - 12, 24 + (count % 6) * 24));
+
+            const el = document.createElement('section');
+            el.className = 'os-window glass win-pop pointer-events-auto';
+            el.style.width = `${w}px`;
+            el.style.height = `${h}px`;
+            el.style.left = `${left}px`;
+            el.style.top = `${top}px`;
+            el.innerHTML = `
+                <div class="win-header h-9 px-3 flex items-center justify-between border-b border-black/10 dark:border-white/10 cursor-grab">
+                    <div class="flex items-center gap-2">
+                        <button type="button" class="traffic-btn bg-rose-500" data-act="close">×</button>
+                        <button type="button" class="traffic-btn bg-amber-400" data-act="min">−</button>
+                        <button type="button" class="traffic-btn bg-emerald-500" data-act="max">+</button>
+                    </div>
+                    <div class="text-xs font-bold flex items-center gap-1.5"><span>${app.icon}</span><span>${app.name}</span></div>
+                    <div class="w-12"></div>
+                </div>
+                <div class="win-body flex-1 overflow-auto custom-scroll"></div>
+                <div class="resize-handle"></div>
+            `;
+            layer.appendChild(el);
+            windows[id] = { id, el, minimized: false, maximized: false };
+            focusWindow(id);
+            renderDock();
+
+            el.addEventListener('mousedown', () => focusWindow(id));
+            el.querySelector('[data-act="close"]').onclick = () => closeApp(id);
+            el.querySelector('[data-act="min"]').onclick = () => minimizeWindow(id);
+            el.querySelector('[data-act="max"]').onclick = () => toggleMaximizeWindow(id);
+
+            bindDrag(el.querySelector('.win-header'), el, id);
+            bindResize(el.querySelector('.resize-handle'), el, id);
+            renderAppBody(id, el.querySelector('.win-body'), payload);
+        }
+
+        function bindDrag(handle, el, id) {
+            let startX, startY, origX, origY, active = false;
+            const onMove = e => {
+                if (!active) return;
+                const pt = e.touches ? e.touches[0] : e;
+                const maxX = Math.max(0, window.innerWidth - 120);
+                const maxY = Math.max(0, window.innerHeight - 140);
+                el.style.left = `${Math.max(-el.offsetWidth + 100, Math.min(maxX, origX + pt.clientX - startX))}px`;
+                el.style.top = `${Math.max(0, Math.min(maxY, origY + pt.clientY - startY))}px`;
+            };
+            const onUp = () => {
+                if (!active) return;
+                active = false;
+                el.classList.remove('no-anim');
+                document.body.classList.remove('dragging-active');
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+                window.removeEventListener('touchmove', onMove);
+                window.removeEventListener('touchend', onUp);
+            };
+            const onDown = e => {
+                if (e.target.closest('button')) return;
+                const win = windows[id];
+                if (win?.maximized) return;
+                const pt = e.touches ? e.touches[0] : e;
+                active = true;
+                el.classList.add('no-anim');
+                document.body.classList.add('dragging-active');
+                startX = pt.clientX;
+                startY = pt.clientY;
+                origX = el.offsetLeft;
+                origY = el.offsetTop;
+                focusWindow(id);
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onUp);
+                window.addEventListener('touchmove', onMove, { passive: false });
+                window.addEventListener('touchend', onUp);
+            };
+            handle.addEventListener('mousedown', onDown);
+            handle.addEventListener('touchstart', onDown, { passive: true });
+        }
+
+        function bindResize(handle, el, id) {
+            let startX, startY, origW, origH, active = false;
+            const onMove = e => {
+                if (!active) return;
+                const pt = e.touches ? e.touches[0] : e;
+                el.style.width = `${Math.max(320, origW + pt.clientX - startX)}px`;
+                el.style.height = `${Math.max(220, origH + pt.clientY - startY)}px`;
+            };
+            const onUp = () => {
+                if (!active) return;
+                active = false;
+                el.classList.remove('no-anim');
+                document.body.classList.remove('dragging-active');
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+            };
+            handle.addEventListener('mousedown', e => {
+                e.stopPropagation();
+                if (windows[id]?.maximized) return;
+                active = true;
+                el.classList.add('no-anim');
+                document.body.classList.add('dragging-active');
+                startX = e.clientX;
+                startY = e.clientY;
+                origW = el.offsetWidth;
+                origH = el.offsetHeight;
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onUp);
+            });
+        }
+
+        function renderAppBody(id, body, payload = {}) {
+            if (id === 'finder') renderFinder(body, payload.path || '/Desktop');
+            else if (id === 'web') renderWeb(body);
+            else if (id === 'docs') renderDocs(body);
+            else if (id === 'notes') renderNotes(body);
+            else if (id === 'tasks') renderTasks(body);
+            else if (id === 'ai') renderAI(body);
+            else if (id === 'vault') renderVault(body);
+            else if (id === 'clipboard') renderClipboard(body);
+            else if (id === 'focus') renderFocus(body);
+            else if (id === 'terminal') renderTerminal(body);
+            else if (id === 'studio') renderStudio(body, payload.path);
+            else if (id === 'calc') renderCalc(body);
+            else if (id === 'music') renderMusic(body);
+            else if (id === 'calendar') renderCalendar(body);
+            else if (id === 'photos') renderPhotos(body);
+            else if (id === 'paint') renderPaint(body);
+            else if (id === 'arcade') renderArcade(body);
+            else if (id === 'clock') renderClock(body);
+            else if (id === 'monitor') renderMonitor(body);
+            else if (id === 'store') renderStore(body);
+            else if (id === 'settings') renderSettings(body);
+        }
+
+        function renderFinder(body, currentPath) {
+            const node = state.vfs[currentPath] || state.vfs['/'];
+            const parent = vfsParent(currentPath);
+            body.innerHTML = `
+                <div class="flex h-full text-xs">
+                    <div class="w-36 border-r border-black/10 dark:border-white/10 p-2 space-y-1">
+                        ${['/', '/Desktop', '/Documents', '/Downloads'].map(p => `<button type="button" data-nav="${p}" class="w-full text-left px-2.5 py-1.5 rounded-lg ${p === currentPath ? 'bg-violet-600 text-white' : 'hover:bg-black/10 dark:hover:bg-white/10'}">${p === '/' ? '루트' : p.slice(1)}</button>`).join('')}
+                    </div>
+                    <div class="flex-1 p-3 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="f-up" class="px-2 py-1 rounded bg-black/10 dark:bg-white/10">↑</button>
+                                <span class="font-mono opacity-80">${escapeHtml(currentPath)}</span>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button type="button" id="f-mkdir" class="px-2.5 py-1 rounded bg-violet-600 text-white">+ 폴더</button>
+                                <button type="button" id="f-mkfile" class="px-2.5 py-1 rounded bg-cyan-600 text-white">+ 파일</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                            ${(node.children || []).map(name => {
+                                const full = vfsJoin(currentPath, name);
+                                const item = state.vfs[full];
+                                return `<div data-item="${escapeHtml(full)}" class="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 flex flex-col items-center gap-1 cursor-pointer hover:bg-violet-500/20">
+                                    <span class="text-2xl">${item?.type === 'dir' ? '📁' : '📄'}</span>
+                                    <span class="truncate w-full text-center">${escapeHtml(name)}</span>
+                                    <button type="button" data-del="${escapeHtml(full)}" class="text-[10px] text-rose-400">삭제</button>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            body.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => renderFinder(body, b.getAttribute('data-nav')));
+            body.querySelector('#f-up').onclick = () => renderFinder(body, parent);
+            body.querySelector('#f-mkdir').onclick = () => {
+                const name = `폴더_${Date.now().toString().slice(-4)}`;
+                vfsMkdir(currentPath, name);
+                renderFinder(body, currentPath);
+            };
+            body.querySelector('#f-mkfile').onclick = () => {
+                const name = `문서_${Date.now().toString().slice(-4)}.txt`;
+                vfsWriteFile(currentPath, name, '');
+                renderFinder(body, currentPath);
+            };
+            body.querySelectorAll('[data-item]').forEach(card => {
+                card.addEventListener('dblclick', () => {
+                    const p = card.getAttribute('data-item');
+                    if (state.vfs[p]?.type === 'dir') renderFinder(body, p);
+                    else openQuickLook(p);
+                });
+            });
+            body.querySelectorAll('[data-del]').forEach(btn => {
+                btn.onclick = e => {
+                    e.stopPropagation();
+                    if (vfsDelete(btn.getAttribute('data-del'))) renderFinder(body, currentPath);
+                };
+            });
+        }
+
+        function renderWeb(body) {
+            body.innerHTML = `
+                <div class="flex flex-col h-full">
+                    <div class="flex items-center gap-2 p-2 border-b border-black/10 dark:border-white/10 text-xs">
+                        <input id="web-url" type="text" value="https://example.com" class="flex-1 px-3 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 outline-none">
+                        <button type="button" id="web-go" class="px-3 py-1.5 rounded-lg ryul-grad text-white font-bold">이동</button>
+                    </div>
+                    <iframe id="web-frame" src="https://example.com" class="flex-1 w-full bg-white border-0" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+                </div>
+            `;
+            const go = () => {
+                let url = body.querySelector('#web-url').value.trim();
+                if (!url) return;
+                if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+                body.querySelector('#web-url').value = url;
+                body.querySelector('#web-frame').src = url;
+            };
+            body.querySelector('#web-go').onclick = go;
+            body.querySelector('#web-url').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        }
+
+        function renderDocs(body) {
+            let activeId = state.docs[0]?.id;
+            const draw = () => {
+                const doc = state.docs.find(d => d.id === activeId) || state.docs[0];
+                body.innerHTML = `
+                    <div class="flex h-full text-xs">
+                        <div class="w-44 border-r border-black/10 dark:border-white/10 p-2 space-y-1">
+                            <button type="button" id="doc-add" class="w-full py-1.5 rounded-lg ryul-grad text-white font-bold mb-2">+ 새 문서</button>
+                            ${state.docs.map(d => `<button type="button" data-doc="${d.id}" class="w-full text-left px-2.5 py-1.5 rounded-lg truncate ${d.id === doc?.id ? 'bg-violet-600 text-white' : 'hover:bg-black/10 dark:hover:bg-white/10'}">${escapeHtml(d.title)}</button>`).join('')}
+                        </div>
+                        <div class="flex-1 p-3 flex flex-col gap-2">
+                            <div class="flex gap-2">
+                                <input id="doc-title" value="${escapeHtml(doc?.title || '')}" class="flex-1 px-3 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 outline-none font-bold">
+                                <button type="button" id="doc-save-vfs" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white font-bold">Documents에 저장</button>
+                            </div>
+                            <textarea id="doc-body" class="flex-1 p-3 rounded-xl bg-black/5 dark:bg-white/5 outline-none resize-none">${escapeHtml(doc?.content || '')}</textarea>
+                        </div>
+                    </div>
+                `;
+                body.querySelector('#doc-add').onclick = () => {
+                    const nd = { id: Date.now(), title: '새 문서', content: '' };
+                    state.docs.unshift(nd);
+                    activeId = nd.id;
+                    saveState();
+                    draw();
+                };
+                body.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { activeId = Number(b.getAttribute('data-doc')); draw(); });
+                const sync = () => {
+                    if (!doc) return;
+                    doc.title = body.querySelector('#doc-title').value;
+                    doc.content = body.querySelector('#doc-body').value;
+                    saveState();
+                };
+                body.querySelector('#doc-title').oninput = sync;
+                body.querySelector('#doc-body').oninput = sync;
+                body.querySelector('#doc-save-vfs').onclick = () => {
+                    if (!doc) return;
+                    vfsWriteFile('/Documents', `${doc.title || '문서'}.txt`, doc.content || '');
+                    pushNotification('RYUL Docs', `${doc.title}.txt 저장됨`);
+                };
+            };
+            draw();
+        }
+
+        function renderNotes(body) {
+            let activeId = state.notes[0]?.id;
+            const draw = () => {
+                const note = state.notes.find(n => n.id === activeId) || state.notes[0];
+                body.innerHTML = `
+                    <div class="flex h-full text-xs">
+                        <div class="w-44 border-r border-black/10 dark:border-white/10 p-2 space-y-1">
+                            <button type="button" id="n-add" class="w-full py-1.5 rounded-lg bg-amber-500 text-black font-bold mb-2">+ 새 메모</button>
+                            ${state.notes.map(n => `<button type="button" data-n="${n.id}" class="w-full text-left px-2.5 py-1.5 rounded-lg truncate ${n.id === note?.id ? 'bg-amber-500 text-black font-bold' : 'hover:bg-black/10 dark:hover:bg-white/10'}">${escapeHtml(n.title)}</button>`).join('')}
+                        </div>
+                        <div class="flex-1 p-3 flex flex-col gap-2">
+                            <input id="n-title" value="${escapeHtml(note?.title || '')}" class="px-3 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 outline-none font-bold">
+                            <textarea id="n-content" class="flex-1 p-3 rounded-xl bg-black/5 dark:bg-white/5 outline-none resize-none">${escapeHtml(note?.content || '')}</textarea>
+                        </div>
+                    </div>
+                `;
+                body.querySelector('#n-add').onclick = () => {
+                    const nn = { id: Date.now(), title: '새 메모', content: '', date: '오늘' };
+                    state.notes.unshift(nn);
+                    activeId = nn.id;
+                    saveState();
+                    draw();
+                };
+                body.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { activeId = Number(b.getAttribute('data-n')); draw(); });
+                const sync = () => {
+                    if (!note) return;
+                    note.title = body.querySelector('#n-title').value;
+                    note.content = body.querySelector('#n-content').value;
+                    saveState();
+                };
+                body.querySelector('#n-title').oninput = sync;
+                body.querySelector('#n-content').oninput = sync;
+            };
+            draw();
+        }
+
+        function renderTasks(body) {
+            body.innerHTML = `
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="flex gap-2">
+                        <input id="t-input" placeholder="새 할 일 추가..." class="flex-1 px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 outline-none">
+                        <button type="button" id="t-add" class="px-4 py-2 rounded-xl ryul-grad text-white font-bold">추가</button>
+                    </div>
+                    <div id="t-list" class="space-y-2"></div>
+                </div>
+            `;
+            const drawList = () => {
+                const list = body.querySelector('#t-list');
+                list.innerHTML = state.tasks.map(t => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
+                        <button type="button" data-toggle="${t.id}" class="flex items-center gap-2 text-left flex-1">
+                            <span>${t.status === 'done' ? '✅' : '⬜'}</span>
+                            <span class="${t.status === 'done' ? 'line-through opacity-60' : ''}">${escapeHtml(t.title)}</span>
+                        </button>
+                        <button type="button" data-del="${t.id}" class="text-rose-400 px-2">삭제</button>
+                    </div>
+                `).join('');
+                list.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+                    const item = state.tasks.find(x => x.id === Number(b.getAttribute('data-toggle')));
+                    if (item) { item.status = item.status === 'done' ? 'todo' : 'done'; saveState(); drawList(); }
+                });
+                list.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+                    state.tasks = state.tasks.filter(x => x.id !== Number(b.getAttribute('data-del')));
+                    saveState();
+                    drawList();
+                });
+            };
+            body.querySelector('#t-add').onclick = () => {
+                const val = body.querySelector('#t-input').value.trim();
+                if (!val) return;
+                state.tasks.unshift({ id: Date.now(), title: val, status: 'todo' });
+                body.querySelector('#t-input').value = '';
+                saveState();
+                drawList();
+            };
+            drawList();
+        }
+
+        function renderAI(body) {
+            body.innerHTML = `
+                <div class="flex flex-col h-full p-3 gap-3 text-xs">
+                    <div id="ai-log" class="flex-1 overflow-y-auto custom-scroll space-y-2 p-2 rounded-xl bg-black/5 dark:bg-white/5">
+                        <div class="p-2.5 rounded-xl bg-violet-600/20">RYUL AI: 현재 사용자 ${escapeHtml(state.activeUser)}, 저장된 파일 ${Object.keys(state.vfs).length}개, 할 일 ${state.tasks.length}개입니다.</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="ai-input" placeholder="명령이나 질문 입력 (예: 요약, 백업, 설정)" class="flex-1 px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 outline-none">
+                        <button type="button" id="ai-send" class="px-4 py-2 rounded-xl ryul-grad text-white font-bold">전송</button>
+                    </div>
+                </div>
+            `;
+            const send = () => {
+                const inp = body.querySelector('#ai-input');
+                const q = inp.value.trim();
+                if (!q) return;
+                inp.value = '';
+                const log = body.querySelector('#ai-log');
+                log.innerHTML += `<div class="p-2.5 rounded-xl bg-black/10 dark:bg-white/10 text-right">${escapeHtml(q)}</div>`;
+                let reply = `요청 "${q}"을 처리했습니다. 메모 ${state.notes.length}개, 문서 ${state.docs.length}개가 보관 중입니다.`;
+                if (q.includes('백업') || q.includes('내보내기')) { exportDataFile(); reply = '전체 데이터를 JSON 파일로 내보냈습니다.'; }
+                else if (q.includes('설정')) { openApp('settings'); reply = '시스템 설정을 열었습니다.'; }
+                log.innerHTML += `<div class="p-2.5 rounded-xl bg-violet-600/20">${escapeHtml(reply)}</div>`;
+                log.scrollTop = log.scrollHeight;
+            };
+            body.querySelector('#ai-send').onclick = send;
+            body.querySelector('#ai-input').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+        }
+
+        function renderVault(body) {
+            body.innerHTML = `
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="flex gap-2">
+                        <input id="v-label" placeholder="항목 이름" class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 outline-none">
+                        <input id="v-val" placeholder="비밀 값" class="flex-1 px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 outline-none">
+                        <button type="button" id="v-add" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold">저장</button>
+                    </div>
+                    <div id="v-list" class="space-y-2"></div>
+                </div>
+            `;
+            const draw = () => {
+                const list = body.querySelector('#v-list');
+                list.innerHTML = state.vault.map(v => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-black/5 dark:bg-white/5">
+                        <div><div class="font-bold">${escapeHtml(v.label)}</div><div class="font-mono opacity-75">${escapeHtml(v.value)}</div></div>
+                        <button type="button" data-copy="${escapeHtml(v.value)}" class="px-2.5 py-1 rounded bg-violet-600 text-white">복사</button>
+                    </div>
+                `).join('');
+                list.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyToClipboard(b.getAttribute('data-copy')));
+            };
+            body.querySelector('#v-add').onclick = () => {
+                const label = body.querySelector('#v-label').value.trim();
+                const value = body.querySelector('#v-val').value.trim();
+                if (!label || !value) return;
+                state.vault.unshift({ id: Date.now(), label, value });
+                saveState();
+                draw();
+            };
+            draw();
+        }
+
+        function renderClipboard(body) {
+            body.innerHTML = `
+                <div class="p-4 space-y-2 text-xs">
+                    <div class="font-bold">클립보드 기록</div>
+                    ${state.clipboard.map(item => `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
+                            <span class="truncate pr-2">${escapeHtml(item)}</span>
+                            <button type="button" data-c="${escapeHtml(item)}" class="px-2 py-1 rounded bg-cyan-600 text-white">복사</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            body.querySelectorAll('[data-c]').forEach(b => b.onclick = () => copyToClipboard(b.getAttribute('data-c')));
+        }
+
+        function renderFocus(body) {
+            let sec = 25 * 60;
+            let timer = null;
+            body.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center gap-4 p-6">
+                    <div id="focus-display" class="text-5xl font-black tabular-nums">25:00</div>
+                    <div class="flex gap-2 text-xs">
+                        <button type="button" id="focus-start" class="px-4 py-2 rounded-xl ryul-grad text-white font-bold">시작/일시정지</button>
+                        <button type="button" id="focus-reset" class="px-4 py-2 rounded-xl bg-black/10 dark:bg-white/10 font-bold">초기화</button>
+                    </div>
+                </div>
+            `;
+            const paint = () => {
+                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                const s = String(sec % 60).padStart(2, '0');
+                const d = body.querySelector('#focus-display');
+                if (d) d.textContent = `${m}:${s}`;
+            };
+            body.querySelector('#focus-start').onclick = () => {
+                if (timer) { clearInterval(timer); timer = null; return; }
+                timer = setInterval(() => {
+                    sec = Math.max(0, sec - 1);
+                    paint();
+                    if (sec === 0) { clearInterval(timer); timer = null; pushNotification('RYUL Focus', '집중 세션 완료!'); }
+                }, 1000);
+            };
+            body.querySelector('#focus-reset').onclick = () => { clearInterval(timer); timer = null; sec = 25 * 60; paint(); };
+        }
+
+        function renderTerminal(body) {
+            body.innerHTML = `
+                <div class="h-full bg-[#090b14] text-emerald-300 font-mono text-xs p-3 flex flex-col gap-2">
+                    <div id="term-out" class="flex-1 overflow-y-auto custom-scroll space-y-1"><div>RYUL OS Terminal — help 입력</div></div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-violet-400">ryul@os:~$</span>
+                        <input id="term-in" class="flex-1 bg-transparent outline-none text-white" autofocus>
+                    </div>
+                </div>
+            `;
+            const out = body.querySelector('#term-out');
+            const inp = body.querySelector('#term-in');
+            const run = cmd => {
+                const line = cmd.trim();
+                if (!line) return;
+                out.innerHTML += `<div class="text-slate-400">$ ${escapeHtml(line)}</div>`;
+                const [op, ...args] = line.split(/\s+/);
+                if (op === 'help') out.innerHTML += `<div>commands: help, ls, clear, date, whoami, export</div>`;
+                else if (op === 'clear') out.innerHTML = '';
+                else if (op === 'date') out.innerHTML += `<div>${new Date().toLocaleString('ko-KR')}</div>`;
+                else if (op === 'whoami') out.innerHTML += `<div>${escapeHtml(state.activeUser)}</div>`;
+                else if (op === 'export') { exportDataFile(); out.innerHTML += `<div>exported json</div>`; }
+                else if (op === 'ls') {
+                    const p = args[0] || '/Desktop';
+                    out.innerHTML += `<div>${escapeHtml((state.vfs[p]?.children || []).join('  '))}</div>`;
+                } else out.innerHTML += `<div class="text-rose-400">unknown: ${escapeHtml(op)}</div>`;
+                out.scrollTop = out.scrollHeight;
+            };
+            inp.addEventListener('keydown', e => {
+                if (e.key === 'Enter') { run(inp.value); inp.value = ''; }
+            });
+        }
+
+        function renderStudio(body, initialPath = '') {
+            body.innerHTML = `
+                <div class="flex flex-col h-full text-xs">
+                    <div class="flex items-center gap-2 p-2 border-b border-black/10 dark:border-white/10">
+                        <input id="st-path" value="${escapeHtml(initialPath || '/Desktop/preview.html')}" class="flex-1 px-2.5 py-1 rounded bg-black/10 dark:bg-white/10 font-mono outline-none">
+                        <button type="button" id="st-save" class="px-3 py-1 rounded bg-violet-600 text-white font-bold">VFS 저장</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 flex-1 min-h-0">
+                        <textarea id="st-code" class="p-3 font-mono bg-slate-950 text-cyan-200 outline-none resize-none"><h1>RYUL Studio</h1><p>실시간 미리보기</p></textarea>
+                        <iframe id="st-prev" class="w-full h-full bg-white border-0"></iframe>
+                    </div>
+                </div>
+            `;
+            const codeEl = body.querySelector('#st-code');
+            const prevEl = body.querySelector('#st-prev');
+            const updatePrev = () => { prevEl.srcdoc = codeEl.value; };
+            codeEl.oninput = updatePrev;
+            updatePrev();
+            body.querySelector('#st-save').onclick = () => {
+                const full = body.querySelector('#st-path').value.trim();
+                const dir = vfsParent(full);
+                const name = full.split('/').pop();
+                if (vfsWriteFile(dir, name, codeEl.value)) showToast('저장 완료', full);
+            };
+        }
+
+        function loadCodeStudioFile(path) {
+            const win = windows.studio;
+            if (!win) return;
+            const node = state.vfs[path];
+            if (!node) return;
+            const pathInp = win.el.querySelector('#st-path');
+            const codeEl = win.el.querySelector('#st-code');
+            if (pathInp) pathInp.value = path;
+            if (codeEl) {
+                codeEl.value = node.content || '';
+                codeEl.dispatchEvent(new Event('input'));
+            }
+        }
+
+        function renderCalc(body) {
+            let expr = '';
+            body.innerHTML = `
+                <div class="p-4 max-w-xs mx-auto space-y-3">
+                    <div id="calc-disp" class="p-3 rounded-2xl bg-black/15 text-right text-2xl font-mono tabular-nums">0</div>
+                    <div class="grid grid-cols-4 gap-2 text-sm font-bold">
+                        ${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+','C'].map(k => `<button type="button" data-k="${k}" class="py-3 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-violet-600 hover:text-white">${k}</button>`).join('')}
+                    </div>
+                </div>
+            `;
+            const disp = body.querySelector('#calc-disp');
+            body.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
+                const k = btn.getAttribute('data-k');
+                if (k === 'C') expr = '';
+                else if (k === '=') {
+                    try {
+                        if (/^[0-9+\-*/().\s]+$/.test(expr)) expr = String(Function(`return (${expr})`)());
+                    } catch { expr = 'Err'; }
+                } else expr += k;
+                disp.textContent = expr || '0';
+            });
+        }
+
+        function renderMusic(body) {
+            const tracks = ['RYUL Synthwave', 'Aurora Drift', 'Midnight Glass'];
+            let idx = 0;
+            body.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center gap-4 p-6">
+                    <div class="w-28 h-28 rounded-3xl ryul-grad flex items-center justify-center text-5xl shadow-2xl">🎵</div>
+                    <div id="m-title" class="text-lg font-bold">${tracks[0]}</div>
+                    <div class="flex gap-2 text-xs">
+                        <button type="button" id="m-prev" class="px-4 py-2 rounded-xl bg-black/10 dark:bg-white/10">이전</button>
+                        <button type="button" id="m-toast" class="px-5 py-2 rounded-xl ryul-grad text-white font-bold">재생 알림</button>
+                        <button type="button" id="m-next" class="px-4 py-2 rounded-xl bg-black/10 dark:bg-white/10">다음</button>
+                    </div>
+                </div>
+            `;
+            const paint = () => { body.querySelector('#m-title').textContent = tracks[idx]; };
+            body.querySelector('#m-prev').onclick = () => { idx = (idx - 1 + tracks.length) % tracks.length; paint(); };
+            body.querySelector('#m-next').onclick = () => { idx = (idx + 1) % tracks.length; paint(); };
+            body.querySelector('#m-toast').onclick = () => showToast('재생 중', tracks[idx]);
+        }
+
+        function renderCalendar(body) {
+            const now = new Date();
+            const key = now.toISOString().slice(0, 10);
+            body.innerHTML = `
+                <div class="p-4 space-y-3 text-xs">
+                    <div class="text-base font-bold">${now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                    <div class="flex gap-2">
+                        <input id="cal-in" placeholder="일정 추가..." class="flex-1 px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 outline-none">
+                        <button type="button" id="cal-add" class="px-4 py-2 rounded-xl ryul-grad text-white font-bold">저장</button>
+                    </div>
+                    <div id="cal-list" class="space-y-1.5"></div>
+                </div>
+            `;
+            const draw = () => {
+                const items = state.events[key] || [];
+                body.querySelector('#cal-list').innerHTML = items.map(x => `<div class="p-2.5 rounded-xl bg-black/5 dark:bg-white/5">${escapeHtml(x)}</div>`).join('') || '<div class="opacity-60">일정 없음</div>';
+            };
+            body.querySelector('#cal-add').onclick = () => {
+                const v = body.querySelector('#cal-in').value.trim();
+                if (!v) return;
+                state.events[key] = [...(state.events[key] || []), v];
+                body.querySelector('#cal-in').value = '';
+                saveState();
+                draw();
+            };
+            draw();
+        }
+
+        function renderPhotos(body) {
+            const presets = ['aurora', 'nebula', 'cyber', 'sunset', 'minimal'];
+            body.innerHTML = `
+                <div class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    ${presets.map(p => `
+                        <button type="button" data-wp="${p}" class="h-28 rounded-2xl wp-${p} flex items-end p-2.5 text-white text-xs font-bold shadow-lg">
+                            배경화면 적용: ${p}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            body.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => { setWallpaper(b.getAttribute('data-wp')); showToast('배경화면 변경됨'); });
+        }
+
+        function renderPaint(body) {
+            body.innerHTML = `
+                <div class="flex flex-col h-full p-2 gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <input id="p-color" type="color" value="#8b5cf6">
+                        <button type="button" id="p-clear" class="px-3 py-1 rounded bg-black/10 dark:bg-white/10">지우기</button>
+                        <button type="button" id="p-save" class="px-3 py-1 rounded ryul-grad text-white font-bold">바탕화면에 저장</button>
+                    </div>
+                    <canvas id="p-canvas" width="600" height="360" class="flex-1 w-full rounded-xl bg-white cursor-crosshair"></canvas>
+                </div>
+            `;
+            const canvas = body.querySelector('#p-canvas');
+            const ctx = canvas.getContext('2d');
+            let drawing = false;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            canvas.onmousedown = e => { drawing = true; ctx.strokeStyle = body.querySelector('#p-color').value; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+            canvas.onmousemove = e => { if (drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
+            window.addEventListener('mouseup', () => { drawing = false; });
+            body.querySelector('#p-clear').onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+            body.querySelector('#p-save').onclick = () => {
+                state.customWallpaperImage = canvas.toDataURL('image/png');
+                setWallpaper('image');
+                showToast('그림이 배경화면으로 설정됨');
+            };
+        }
+
+        function renderArcade(body) {
+            let score = 0;
+            body.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center gap-4 p-6">
+                    <div class="text-sm font-bold">RYUL Tap Arcade</div>
+                    <div id="arc-score" class="text-5xl font-black">0</div>
+                    <button type="button" id="arc-hit" class="px-8 py-4 rounded-2xl ryul-grad text-white font-black text-lg shadow-xl active:scale-95">TAP!</button>
+                </div>
+            `;
+            body.querySelector('#arc-hit').onclick = () => {
+                score += 10;
+                body.querySelector('#arc-score').textContent = String(score);
+            };
+        }
+
+        function renderClock(body) {
+            body.innerHTML = `<div class="p-6 text-center space-y-2"><div class="text-xs opacity-70">로컬 시스템 시각</div><div id="clk-big" class="text-4xl font-black tabular-nums"></div></div>`;
+            const tick = () => { const el = body.querySelector('#clk-big'); if (el) el.textContent = new Date().toLocaleTimeString('ko-KR'); };
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        function renderMonitor(body) {
+            body.innerHTML = `
+                <div class="p-5 space-y-3 text-xs">
+                    <div class="font-bold text-sm">활동 모니터</div>
+                    <div class="p-3 rounded-xl bg-black/5 dark:bg-white/5">열린 창: ${Object.keys(windows).length}개</div>
+                    <div class="p-3 rounded-xl bg-black/5 dark:bg-white/5">VFS 노드: ${Object.keys(state.vfs).length}개</div>
+                    <div class="p-3 rounded-xl bg-black/5 dark:bg-white/5">사용자: ${escapeHtml(state.activeUser)}</div>
+                </div>
+            `;
+        }
+
+        function renderStore(body) {
+            body.innerHTML = `
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                    ${APP_CATALOG.map(app => {
+                        const installed = state.installedApps.includes(app.id);
+                        return `<div class="flex items-center justify-between p-3 rounded-xl bg-black/5 dark:bg-white/5">
+                            <div class="flex items-center gap-2.5"><span class="text-2xl">${app.icon}</span><span class="font-bold">${app.name}</span></div>
+                            <button type="button" data-inst="${app.id}" class="px-3 py-1 rounded-lg ${installed ? 'bg-black/15 dark:bg-white/15' : 'ryul-grad text-white font-bold'}">${installed ? '제거' : '설치'}</button>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+            body.querySelectorAll('[data-inst]').forEach(b => b.onclick = () => {
+                const id = b.getAttribute('data-inst');
+                if (id === 'settings' || id === 'store') return;
+                if (state.installedApps.includes(id)) {
+                    state.installedApps = state.installedApps.filter(x => x !== id);
+                    closeApp(id);
+                } else state.installedApps.push(id);
+                saveState();
+                renderDock();
+                renderStore(body);
+            });
+        }
+
+        function renderSettings(body) {
+            body.innerHTML = `
+                <div class="p-4 space-y-5 text-xs">
+                    <section class="space-y-2">
+                        <div class="font-bold text-sm">디스플레이 & 애니메이션</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="s-theme" class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 font-semibold">다크/라이트 전환</button>
+                            <button type="button" id="s-24h" class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 font-semibold">24시간제: ${state.clock24h ? 'ON' : 'OFF'}</button>
+                            <button type="button" id="s-sec" class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 font-semibold">초 표시: ${state.clockSeconds ? 'ON' : 'OFF'}</button>
+                            <button type="button" id="s-mag" class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 font-semibold">Dock 확대: ${state.dockMagnify ? 'ON' : 'OFF'}</button>
+                            <button type="button" id="s-motion" class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 font-semibold">모션 축소: ${state.reduceMotion ? 'ON' : 'OFF'}</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <label class="p-3 rounded-xl bg-black/5 dark:bg-white/5 space-y-1">
+                                <span>Dock 크기 (${state.dockSize}px)</span>
+                                <input id="s-dock-size" type="range" min="38" max="68" value="${state.dockSize}" class="w-full accent-violet-500">
+                            </label>
+                            <label class="p-3 rounded-xl bg-black/5 dark:bg-white/5 space-y-1">
+                                <span>글래스 블러 (${state.glassBlur}px)</span>
+                                <input id="s-blur" type="range" min="6" max="36" value="${state.glassBlur}" class="w-full accent-cyan-500">
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="space-y-2">
+                        <div class="font-bold text-sm">배경화면 사용자화</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${['aurora', 'nebula', 'cyber', 'sunset', 'minimal'].map(w => `<button type="button" data-wp="${w}" class="px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 font-semibold">${w}</button>`).join('')}
+                            <label class="px-3 py-1.5 rounded-xl bg-violet-600 text-white font-bold cursor-pointer">
+                                사진 업로드 <input id="s-wp-img" type="file" accept="image/*" class="hidden">
+                            </label>
+                            <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/10">
+                                색상 <input id="s-wp-color" type="color" value="${escapeHtml(state.customWallpaperColor || '#1e1b4b')}">
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="space-y-2">
+                        <div class="font-bold text-sm">사용자 계정</div>
+                        <div class="flex gap-2">
+                            <input id="s-new-user" placeholder="새 사용자 이름" class="px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 outline-none">
+                            <button type="button" id="s-add-user" class="px-3 py-1.5 rounded-xl ryul-grad text-white font-bold">추가</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${state.users.map(u => `<button type="button" data-user="${escapeHtml(u.name)}" class="px-3 py-1.5 rounded-xl ${u.name === state.activeUser ? 'bg-violet-600 text-white' : 'bg-black/10 dark:bg-white/10'}">${escapeHtml(u.name)}</button>`).join('')}
+                        </div>
+                    </section>
+
+                    <section class="space-y-2">
+                        <div class="font-bold text-sm">데이터 & 시스템 정보</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="s-export" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold">JSON 내보내기</button>
+                            <label class="px-3 py-2 rounded-xl bg-cyan-600 text-white font-bold cursor-pointer">
+                                JSON 불러오기 <input id="s-import" type="file" accept="application/json" class="hidden">
+                            </label>
+                            <button type="button" id="s-oobe" class="px-3 py-2 rounded-xl bg-black/10 dark:bg-white/10 font-semibold">초기 설정 마법사</button>
+                            <button type="button" id="s-reset" class="px-3 py-2 rounded-xl bg-rose-600 text-white font-bold">초기화</button>
+                        </div>
+                        <div class="p-3 rounded-xl bg-black/5 dark:bg-white/5 opacity-80">RYUL OS · 버전 ${OS_VERSION}</div>
+                    </section>
+                </div>
+            `;
+            body.querySelector('#s-theme').onclick = () => { toggleTheme(); renderSettings(body); };
+            body.querySelector('#s-24h').onclick = () => { state.clock24h = !state.clock24h; saveState(); updateClocks(); renderSettings(body); };
+            body.querySelector('#s-sec').onclick = () => { state.clockSeconds = !state.clockSeconds; saveState(); updateClocks(); renderSettings(body); };
+            body.querySelector('#s-mag').onclick = () => { state.dockMagnify = !state.dockMagnify; saveState(); renderDock(); renderSettings(body); };
+            body.querySelector('#s-motion').onclick = () => { state.reduceMotion = !state.reduceMotion; saveState(); applyVisualSettings(); renderSettings(body); };
+            body.querySelector('#s-dock-size').oninput = e => { state.dockSize = Number(e.target.value); saveState(); renderDock(); };
+            body.querySelector('#s-blur').oninput = e => { state.glassBlur = Number(e.target.value); saveState(); applyVisualSettings(); };
+            body.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => setWallpaper(b.getAttribute('data-wp')));
+            body.querySelector('#s-wp-color').oninput = e => { state.customWallpaperColor = e.target.value; setWallpaper('color'); };
+            body.querySelector('#s-wp-img').onchange = e => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => { state.customWallpaperImage = String(r.result || ''); setWallpaper('image'); showToast('배경화면 업로드 완료'); };
+                r.readAsDataURL(f);
+            };
+            body.querySelector('#s-add-user').onclick = () => {
+                const name = body.querySelector('#s-new-user').value.trim();
+                if (!name) return;
+                state.users.push({ id: `u_${Date.now()}`, name, role: '사용자' });
+                state.activeUser = name;
+                saveState();
+                applyVisualSettings();
+                renderSettings(body);
+            };
+            body.querySelectorAll('[data-user]').forEach(b => b.onclick = () => {
+                state.activeUser = b.getAttribute('data-user');
+                saveState();
+                applyVisualSettings();
+                renderSettings(body);
+            });
+            body.querySelector('#s-export').onclick = exportDataFile;
+            body.querySelector('#s-import').onchange = e => {
+                const f = e.target.files?.[0];
+                if (f) importDataFile(f, () => renderSettings(body));
+            };
+            body.querySelector('#s-oobe').onclick = openOOBE;
+            body.querySelector('#s-reset').onclick = () => {
+                localStorage.removeItem(STORAGE_KEY);
+                state = structuredClone(DEFAULT_STATE);
+                applyVisualSettings();
+                renderDesktopIcons();
+                renderSettings(body);
+                showToast('초기화 완료');
+            };
+        }
+
+        function exportDataFile() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ryul-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('내보내기 완료');
+        }
+
+        function importDataFile(file, done) {
+            const r = new FileReader();
+            r.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(r.result || '{}'));
+                    state = { ...structuredClone(DEFAULT_STATE), ...parsed, oobeCompleted: true };
+                    saveState();
+                    applyVisualSettings();
+                    renderDesktopIcons();
+                    renderNotifications();
+                    showToast('불러오기 완료');
+                    if (done) done();
+                } catch {
+                    showToast('불러오기 실패', '올바른 JSON 파일이 아닙니다.');
+                }
+            };
+            r.readAsText(file);
+        }
+
+        function openOOBE() {
+            oobeStep = 0;
+            document.getElementById('oobe-modal')?.classList.remove('hidden');
+            renderOOBE();
+        }
+
+        function renderOOBE() {
+            const body = document.getElementById('oobe-body');
+            const label = document.getElementById('oobe-step-label');
+            const prevBtn = document.getElementById('oobe-prev-btn');
+            const nextBtn = document.getElementById('oobe-next-btn');
+            if (!body || !label) return;
+            label.textContent = `${oobeStep + 1} / 3 단계`;
+            prevBtn.classList.toggle('hidden', oobeStep === 0);
+            nextBtn.textContent = oobeStep === 2 ? '시작하기' : '다음';
+            if (oobeStep === 0) {
+                body.innerHTML = `
+                    <div class="font-bold text-base">사용자 계정 설정</div>
+                    <input id="oobe-user" value="${escapeHtml(state.activeUser)}" class="w-full px-3.5 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 outline-none">
+                    <div class="text-xs opacity-75">로컬 브라우저 저장소에 계정과 파일이 보관됩니다.</div>
+                `;
+            } else if (oobeStep === 1) {
+                body.innerHTML = `
+                    <div class="font-bold text-base">테마 및 배경화면</div>
+                    <div class="flex gap-2">
+                        <button type="button" id="oobe-dark" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">다크</button>
+                        <button type="button" id="oobe-light" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-900 font-bold">라이트</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${['aurora', 'nebula', 'cyber'].map(w => `<button type="button" data-owp="${w}" class="h-14 rounded-xl wp-${w} text-white text-xs font-bold">${w}</button>`).join('')}
+                    </div>
+                `;
+                body.querySelector('#oobe-dark').onclick = () => { state.darkMode = true; applyVisualSettings(); };
+                body.querySelector('#oobe-light').onclick = () => { state.darkMode = false; applyVisualSettings(); };
+                body.querySelectorAll('[data-owp]').forEach(b => b.onclick = () => setWallpaper(b.getAttribute('data-owp')));
+            } else {
+                body.innerHTML = `
+                    <div class="font-bold text-base">준비 완료</div>
+                    <div class="text-xs opacity-80">사용자: <b>${escapeHtml(state.activeUser)}</b> · 언제든 설정에서 변경하거나 JSON으로 백업할 수 있습니다.</div>
+                `;
+            }
+        }
+
+        function openQuickLook(path) {
+            const modal = document.getElementById('quicklook-modal');
+            const titleEl = document.getElementById('quicklook-title');
+            const bodyEl = document.getElementById('quicklook-body');
+            const node = state.vfs[path];
+            if (!modal || !titleEl || !bodyEl || !node) return;
+            titleEl.textContent = path;
+            if (node.type === 'dir') {
+                bodyEl.innerHTML = (node.children || []).map(n => `<div class="py-1">📁 ${escapeHtml(n)}</div>`).join('') || '빈 폴더';
+            } else {
+                bodyEl.innerHTML = `<pre class="whitespace-pre-wrap font-mono text-xs">${escapeHtml(node.content || '(빈 파일)')}</pre>`;
+            }
+            modal.classList.remove('hidden');
+            document.getElementById('quicklook-open-editor').onclick = () => {
+                modal.classList.add('hidden');
+                openApp('studio', { path });
+            };
+        }
+
+        function toggleMissionControl() {
+            const ov = document.getElementById('mission-control-overlay');
+            const grid = document.getElementById('mission-grid');
+            if (!ov || !grid) return;
+            const open = !ov.classList.contains('hidden');
+            if (open) { ov.classList.add('hidden'); return; }
+            const entries = Object.values(windows);
+            grid.innerHTML = entries.map(w => {
+                const app = APP_CATALOG.find(a => a.id === w.id);
+                return `<button type="button" data-mw="${w.id}" class="glass rounded-2xl p-4 text-left flex flex-col gap-2 hover:ring-2 hover:ring-violet-400">
+                    <div class="font-bold">${app?.icon || ''} ${app?.name || w.id}</div>
+                    <div class="text-xs opacity-75">${w.minimized ? '최소화됨' : '실행 중'}</div>
+                </button>`;
+            }).join('') || '<div class="opacity-70">열린 창이 없습니다.</div>';
+            grid.querySelectorAll('[data-mw]').forEach(b => b.onclick = () => {
+                restoreWindow(b.getAttribute('data-mw'));
+                ov.classList.add('hidden');
+            });
+            ov.classList.remove('hidden');
+        }
+
+        function toggleLaunchpad() {
+            const ov = document.getElementById('launchpad-overlay');
+            if (!ov) return;
+            ov.classList.toggle('hidden');
+            if (!ov.classList.contains('hidden')) renderLaunchpad('');
+        }
+
+        function renderLaunchpad(q) {
+            const grid = document.getElementById('launchpad-grid');
+            if (!grid) return;
+            const term = (q || '').trim().toLowerCase();
+            const list = APP_CATALOG.filter(a => state.installedApps.includes(a.id) && a.name.toLowerCase().includes(term));
+            grid.innerHTML = list.map(a => `
+                <button type="button" data-lp="${a.id}" class="flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${a.bg} flex items-center justify-center text-3xl shadow-xl">${a.icon}</div>
+                    <span class="text-xs font-medium">${a.name}</span>
+                </button>
+            `).join('');
+            grid.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => {
+                document.getElementById('launchpad-overlay').classList.add('hidden');
+                openApp(b.getAttribute('data-lp'));
+            });
+        }
+
+        function openSpotlight() {
+            const modal = document.getElementById('spotlight-modal');
+            const inp = document.getElementById('spotlight-input');
+            if (!modal || !inp) return;
+            modal.classList.remove('hidden');
+            inp.value = '';
+            inp.focus();
+            renderSpotlight('');
+        }
+
+        function renderSpotlight(q) {
+            const res = document.getElementById('spotlight-results');
+            if (!res) return;
+            const term = (q || '').trim().toLowerCase();
+            const apps = APP_CATALOG.filter(a => state.installedApps.includes(a.id) && a.name.toLowerCase().includes(term));
+            const files = Object.keys(state.vfs).filter(p => p.toLowerCase().includes(term)).slice(0, 6);
+            res.innerHTML = [
+                ...apps.map(a => `<button type="button" data-sa="${a.id}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-violet-600 hover:text-white flex items-center gap-2.5 text-xs"><span>${a.icon}</span><span class="font-bold">${a.name}</span></button>`),
+                ...files.map(p => `<button type="button" data-sf="${escapeHtml(p)}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-600 hover:text-white flex items-center gap-2.5 text-xs"><span>📄</span><span class="truncate">${escapeHtml(p)}</span></button>`)
+            ].join('') || '<div class="p-3 text-xs opacity-60">검색 결과 없음</div>';
+            res.querySelectorAll('[data-sa]').forEach(b => b.onclick = () => { document.getElementById('spotlight-modal').classList.add('hidden'); openApp(b.getAttribute('data-sa')); });
+            res.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => { document.getElementById('spotlight-modal').classList.add('hidden'); openQuickLook(b.getAttribute('data-sf')); });
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notification-list');
+            if (!list) return;
+            list.innerHTML = state.notifications.map(n => `
+                <div class="p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
+                    <div class="font-bold">${escapeHtml(n.title)}</div>
+                    <div class="opacity-75 mt-0.5">${escapeHtml(n.body)}</div>
+                </div>
+            `).join('') || '<div class="opacity-60">알림 없음</div>';
+        }
+
+        function initEvents() {
+            document.getElementById('apple-menu-btn').onclick = e => {
+                e.stopPropagation();
+                const dd = document.getElementById('apple-menu-dropdown');
+                closeAllPopups();
+                dd.classList.toggle('hidden');
+            };
+            document.getElementById('control-center-btn').onclick = e => {
+                e.stopPropagation();
+                const cc = document.getElementById('control-center');
+                closeAllPopups();
+                cc.classList.toggle('hidden');
+            };
+            document.getElementById('clock-btn').onclick = e => {
+                e.stopPropagation();
+                const nc = document.getElementById('notification-center');
+                closeAllPopups();
+                nc.classList.toggle('hidden');
+            };
+            document.getElementById('spotlight-btn').onclick = openSpotlight;
+            document.getElementById('spotlight-close').onclick = () => document.getElementById('spotlight-modal').classList.add('hidden');
+            document.getElementById('spotlight-input').oninput = e => renderSpotlight(e.target.value);
+            document.getElementById('launchpad-search').oninput = e => renderLaunchpad(e.target.value);
+            document.getElementById('mission-close-btn').onclick = () => document.getElementById('mission-control-overlay').classList.add('hidden');
+            document.getElementById('quicklook-close').onclick = () => document.getElementById('quicklook-modal').classList.add('hidden');
+            document.getElementById('clear-notifications-btn').onclick = () => { state.notifications = []; saveState(); renderNotifications(); };
+
+            document.getElementById('cc-theme-btn').onclick = toggleTheme;
+            document.getElementById('cc-widget-btn').onclick = () => { state.showWidgets = !state.showWidgets; saveState(); applyVisualSettings(); };
+            document.getElementById('cc-mission-btn').onclick = () => { closeAllPopups(); toggleMissionControl(); };
+            document.getElementById('cc-lock-btn').onclick = lockScreen;
+            document.getElementById('brightness-slider').oninput = e => { state.brightness = Number(e.target.value); saveState(); applyVisualSettings(); };
+            document.getElementById('volume-slider').oninput = e => { state.volume = Number(e.target.value); saveState(); applyVisualSettings(); };
+
+            document.getElementById('unlock-trigger').onclick = unlockScreen;
+            document.getElementById('oobe-skip-btn').onclick = () => { state.oobeCompleted = true; saveState(); document.getElementById('oobe-modal').classList.add('hidden'); };
+            document.getElementById('oobe-prev-btn').onclick = () => { if (oobeStep > 0) { oobeStep -= 1; renderOOBE(); } };
+            document.getElementById('oobe-next-btn').onclick = () => {
+                if (oobeStep === 0) {
+                    const name = document.getElementById('oobe-user')?.value.trim();
+                    if (name) {
+                        state.activeUser = name;
+                        state.users[0].name = name;
+                    }
+                }
+                if (oobeStep < 2) { oobeStep += 1; renderOOBE(); }
+                else {
+                    state.oobeCompleted = true;
+                    saveState();
+                    applyVisualSettings();
+                    document.getElementById('oobe-modal').classList.add('hidden');
+                    showToast('RYUL OS 시작됨', `${state.activeUser}님 환영합니다.`);
+                }
+            };
+            document.getElementById('oobe-import-input').onchange = e => {
+                const f = e.target.files?.[0];
+                if (f) importDataFile(f, () => document.getElementById('oobe-modal').classList.add('hidden'));
+            };
+
+            const ctx = document.getElementById('context-menu');
+            document.getElementById('desktop').addEventListener('contextmenu', e => {
+                e.preventDefault();
+                closeAllPopups();
+                ctx.style.left = `${Math.min(window.innerWidth - 220, e.clientX)}px`;
+                ctx.style.top = `${Math.min(window.innerHeight - 190, e.clientY)}px`;
+                ctx.classList.remove('hidden');
+            });
+            ctx.querySelectorAll('[data-ctx]').forEach(btn => {
+                btn.onclick = () => {
+                    const act = btn.getAttribute('data-ctx');
+                    ctx.classList.add('hidden');
+                    if (act === 'new-folder') vfsMkdir('/Desktop', `폴더_${Date.now().toString().slice(-4)}`);
+                    else if (act === 'new-file') vfsWriteFile('/Desktop', `메모_${Date.now().toString().slice(-4)}.txt`, '');
+                    else if (act === 'settings') openApp('settings');
+                    else if (act === 'oobe') openOOBE();
+                    else if (act === 'mission') toggleMissionControl();
+                };
+            });
+
+            document.addEventListener('click', e => {
+                if (!e.target.closest('#apple-menu-btn, #apple-menu-dropdown, #control-center-btn, #control-center, #clock-btn, #notification-center, #context-menu')) {
+                    closeAllPopups();
+                }
+            });
+
+            document.addEventListener('keydown', e => {
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    openSpotlight();
+                } else if (e.key === 'Enter' && !document.getElementById('lock-screen').classList.contains('hidden')) {
+                    unlockScreen();
+                } else if (e.key === 'Escape') {
+                    const ql = document.getElementById('quicklook-modal');
+                    const sp = document.getElementById('spotlight-modal');
+                    const lp = document.getElementById('launchpad-overlay');
+                    const mc = document.getElementById('mission-control-overlay');
+                    if (!ql.classList.contains('hidden')) ql.classList.add('hidden');
+                    else if (!sp.classList.contains('hidden')) sp.classList.add('hidden');
+                    else if (!lp.classList.contains('hidden')) lp.classList.add('hidden');
+                    else if (!mc.classList.contains('hidden')) mc.classList.add('hidden');
+                    else closeAllPopups();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                const layer = document.getElementById('windows-layer');
+                const rect = layer.getBoundingClientRect();
+                Object.values(windows).forEach(w => {
+                    if (w.maximized) {
+                        w.el.style.width = `${rect.width}px`;
+                        w.el.style.height = `${rect.height}px`;
+                    } else {
+                        const maxX = Math.max(0, window.innerWidth - 140);
+                        const maxY = Math.max(0, window.innerHeight - 160);
+                        if (w.el.offsetLeft > maxX) w.el.style.left = `${maxX}px`;
+                        if (w.el.offsetTop > maxY) w.el.style.top = `${maxY}px`;
+                    }
+                });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initEvents();
+            applyVisualSettings();
+            renderDesktopIcons();
+            renderNotifications();
+            updateClocks();
+            setInterval(updateClocks, 1000);
+
+            const bar = document.getElementById('boot-bar');
+            const boot = document.getElementById('boot-screen');
+            requestAnimationFrame(() => { if (bar) bar.style.width = '100%'; });
+            setTimeout(() => {
+                if (boot) {
+                    boot.style.opacity = '0';
+                    setTimeout(() => {
+                        boot.classList.add('hidden');
+                        lockScreen();
+                    }, 450);
+                }
+            }, 650);
+        });
+    </script>
+</body>
+</html>
